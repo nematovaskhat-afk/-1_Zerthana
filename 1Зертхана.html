@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Атом құрастырушы симуляциясы</title>
+    <!-- Tailwind CSS CDN арқылы қосу -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Бөлшектерге арналған стильдер */
+        .proton {
+            background-color: #ef4444; /* red-500 */
+            border: 2px solid #b91c1c; /* red-700 */
+        }
+        .neutron {
+            background-color: #a1a1aa; /* zinc-400 */
+            border: 2px solid #52525b; /* zinc-600 */
+        }
+        .electron {
+            background-color: #3b82f6; /* blue-500 */
+            border: 2px solid #1d4ed8; /* blue-700 */
+        }
+        canvas {
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            border: 1px solid #374151; /* gray-700 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+                Атом құрастырушы: 2D зертханасы
+            </h1>
+            <p class="text-lg text-gray-300 mt-2">Бор моделі негізінде атомдарды құрастырыңыз</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- 1. Басқару панелі (Сол жақ) -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Дайын элементтер -->
+                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700 shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4 text-emerald-300">Дайын элементтер</h2>
+                    <div class="flex gap-4">
+                        <button id="setNitrogen" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                            Азот (N)
+                        </button>
+                        <button id="setFluorine" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                            Фтор (F)
+                        </button>
+                    </div>
+                    <button id="resetAtom" class="w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 mt-4">
+                        Бастапқы қалпына келтіру
+                    </button>
+                    <!-- Жаңа батырма -->
+                    <button id="toggleAnimation" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200 mt-4">
+                        Қозғалысты тоқтату
+                    </button>
+                </div>
+
+                <!-- Бөлшектерді басқару -->
+                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700 shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4 text-emerald-300">Бөлшектерді басқару</h2>
+                    <div class="space-y-4">
+                        <!-- Протондар -->
+                        <div class="flex items-center justify-between bg-gray-700 p-3 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <div class="w-5 h-5 rounded-full proton"></div>
+                                <span class="text-lg font-medium">Протон</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="removeProton" class="bg-red-600 hover:bg-red-700 w-8 h-8 rounded-full font-bold text-lg">-</button>
+                                <span id="protonCount" class="text-xl font-bold w-10 text-center">0</span>
+                                <button id="addProton" class="bg-green-600 hover:bg-green-700 w-8 h-8 rounded-full font-bold text-lg">+</button>
+                            </div>
+                        </div>
+                        <!-- Нейтрондар -->
+                        <div class="flex items-center justify-between bg-gray-700 p-3 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <div class="w-5 h-5 rounded-full neutron"></div>
+                                <span class="text-lg font-medium">Нейтрон</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="removeNeutron" class="bg-red-600 hover:bg-red-700 w-8 h-8 rounded-full font-bold text-lg">-</button>
+                                <span id="neutronCount" class="text-xl font-bold w-10 text-center">0</span>
+                                <button id="addNeutron" class="bg-green-600 hover:bg-green-700 w-8 h-8 rounded-full font-bold text-lg">+</button>
+                            </div>
+                        </div>
+                        <!-- Электрондар -->
+                        <div class="flex items-center justify-between bg-gray-700 p-3 rounded-lg">
+                            <div class="flex items-center gap-2">
+                                <div class="w-5 h-5 rounded-full electron"></div>
+                                <span class="text-lg font-medium">Электрон</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="removeElectron" class="bg-red-600 hover:bg-red-700 w-8 h-8 rounded-full font-bold text-lg">-</button>
+                                <span id="electronCount" class="text-xl font-bold w-10 text-center">0</span>
+                                <button id="addElectron" class="bg-green-600 hover:bg-green-700 w-8 h-8 rounded-full font-bold text-lg">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ақпарат панелі -->
+                <div class="bg-gray-800 p-5 rounded-lg border border-gray-700 shadow-lg">
+                    <h2 class="text-xl font-semibold mb-4 text-emerald-300">Атом жағдайы</h2>
+                    <ul class="space-y-2 text-lg">
+                        <li class="flex justify-between">
+                            <span class="text-gray-300">Элемент:</span>
+                            <span id="elementName" class="font-bold"></span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span class="text-gray-300">Атомдық нөмір (Z):</span>
+                            <span id="atomicNumber" class="font-bold">0</span>
+                        </li>
+                        <!-- Массалық сан (A) осы жерден алып тасталды -->
+                        <li class="flex justify-between">
+                            <span class="text-gray-300">Жалпы заряд:</span>
+                            <span id="charge" class="font-bold">0</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 2. Симуляция (Оң жақ) -->
+            <div class="lg:col-span-2 bg-gray-800 p-4 rounded-lg border border-gray-700 shadow-lg flex items-center justify-center min-h-[400px] lg:min-h-[600px]">
+                <canvas id="atomCanvas" width="550" height="550"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Элементтер дерекқоры
+            const elements = {
+                1: { name: 'Сутек', symbol: 'H' },
+                2: { name: 'Гелий', symbol: 'He' },
+                3: { name: 'Литий', symbol: 'Li' },
+                4: { name: 'Бериллий', symbol: 'Be' },
+                5: { name: 'Бор', symbol: 'B' },
+                6: { name: 'Көміртек', symbol: 'C' },
+                7: { name: 'Азот', symbol: 'N' },
+                8: { name: 'Оттек', symbol: 'O' },
+                9: { name: 'Фтор', symbol: 'F' },
+                10: { name: 'Неон', symbol: 'Ne' },
+            };
+
+            // Атомның бастапқы күйі (ОСЫ ЖЕР ТҮЗЕТІЛДІ)
+            let state = {
+                protons: 0,
+                neutrons: 0,
+                electrons: 0,
+                // Электрон қозғалысы үшін бұрыштарды сақтау
+                electronAngles: {
+                    shell0: 0,
+                    shell1: 0,
+                    shell2: 0
+                }
+            };
+
+            // Анимация күйі
+            let isAnimationRunning = true;
+
+            // Canvas элементтерін алу
+            const canvas = document.getElementById('atomCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // UI элементтерін алу
+            const protonCountEl = document.getElementById('protonCount');
+            const neutronCountEl = document.getElementById('neutronCount');
+            const electronCountEl = document.getElementById('electronCount');
+            const elementNameEl = document.getElementById('elementName');
+            const atomicNumberEl = document.getElementById('atomicNumber');
+            // const massNumberEl = document.getElementById('massNumber'); // Алып тасталды
+            const chargeEl = document.getElementById('charge');
+
+            // --- Бөлшектерді қосу/алу батырмалары ---
+            document.getElementById('addProton').addEventListener('click', () => updateState('protons', 1));
+            document.getElementById('removeProton').addEventListener('click', () => updateState('protons', -1));
+            document.getElementById('addNeutron').addEventListener('click', () => updateState('neutrons', 1));
+            document.getElementById('removeNeutron').addEventListener('click', () => updateState('neutrons', -1));
+            document.getElementById('addElectron').addEventListener('click', () => updateState('electrons', 1));
+            document.getElementById('removeElectron').addEventListener('click', () => updateState('electrons', -1));
+            
+            // --- Дайын элементтер батырмалары ---
+            document.getElementById('setNitrogen').addEventListener('click', () => setAtom(7, 7, 7));
+            document.getElementById('setFluorine').addEventListener('click', () => setAtom(9, 10, 9)); // F-19 изотопы
+            document.getElementById('resetAtom').addEventListener('click', () => setAtom(0, 0, 0));
+
+            // Анимацияны қосу/өшіру батырмасы
+            const toggleAnimationBtn = document.getElementById('toggleAnimation');
+            toggleAnimationBtn.addEventListener('click', () => {
+                isAnimationRunning = !isAnimationRunning;
+                if (isAnimationRunning) {
+                    toggleAnimationBtn.textContent = 'Қозғалысты тоқтату';
+                    animate(); // Анимацияны қайта бастау
+                } else {
+                    toggleAnimationBtn.textContent = 'Қозғалысты жалғастыру';
+                }
+            });
+
+            // --- Жүктеу және Сақтау функциялары (LocalStorage) ---
+            function saveStateToStorage() {
+                const savableState = {
+                    protons: state.protons,
+                    neutrons: state.neutrons,
+                    electrons: state.electrons
+                };
+                // Электрон бұрыштарын сақтамаймыз, тек бөлшек санын
+                localStorage.setItem('atomBuilderState', JSON.stringify(savableState));
+            }
+
+            function loadStateFromStorage() {
+                const savedState = localStorage.getItem('atomBuilderState');
+                if (savedState) {
+                    const parsedState = JSON.parse(savedState);
+                    state.protons = parsedState.protons || 0;
+                    state.neutrons = parsedState.neutrons || 0;
+                    state.electrons = parsedState.electrons || 0;
+                    return true; // Күй жүктелді
+                }
+                return false; // Сақталған күй жоқ
+            }
+
+
+            // Атомның күйін орнату
+            function setAtom(p, n, e) {
+                state.protons = p;
+                state.neutrons = n;
+                state.electrons = e;
+                // Жаңа атом орнатқанда, бұрыштарды бастапқыға қайтару
+                state.electronAngles = { shell0: 0, shell1: 0, shell2: 0 };
+                render();
+                saveStateToStorage(); // Өзгерісті сақтау
+            }
+
+            // Бөлшектер санын жаңарту
+            function updateState(particle, change) {
+                if (state[particle] + change >= 0) {
+                    state[particle] += change;
+                    render();
+                    saveStateToStorage(); // Өзгерісті сақтау
+                }
+            }
+
+            // --- Негізгі рендер функциясы ---
+            function render() {
+                updateInfoPanel();
+                drawAtom();
+            }
+
+            // Ақпарат панелін жаңарту
+            function updateInfoPanel() {
+                const { protons, neutrons, electrons } = state;
+
+                // Есептеулер
+                const element = elements[protons] || { name: 'Белгісіз', symbol: '?' };
+                const atomicNumber = protons;
+                // const massNumber = protons + neutrons; // Алып тасталды
+                const charge = protons - electrons;
+
+                // UI жаңарту
+                protonCountEl.textContent = protons;
+                neutronCountEl.textContent = neutrons;
+                electronCountEl.textContent = electrons;
+
+                elementNameEl.textContent = `${element.name} (${element.symbol})`;
+                atomicNumberEl.textContent = atomicNumber;
+                // massNumberEl.textContent = massNumber; // Алып тасталды
+                
+                // Зарядты форматтау
+                if (charge > 0) {
+                    chargeEl.textContent = `+${charge}`;
+                    chargeEl.className = 'font-bold text-red-400';
+                } else if (charge < 0) {
+                    chargeEl.textContent = charge;
+                    chargeEl.className = 'font-bold text-blue-400';
+                } else {
+                    chargeEl.textContent = '0 (Бейтарап)';
+                    chargeEl.className = 'font-bold text-gray-300';
+                }
+            }
+
+            // --- Атомды Canvas-қа салу ---
+            function drawAtom() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height); // Canvas-ты тазарту
+
+                const { protons, neutrons, electrons, electronAngles } = state;
+                
+                // Электрондық қабаттар
+                const shellRadii = [60, 110, 160]; // 3 қабатқа дейін
+                const shellCapacities = [2, 8, 18];
+
+                // Орбита сызықтарын ақ фонда көрінетін ету
+                ctx.strokeStyle = '#9ca3af'; // gray-400
+                ctx.lineWidth = 2;
+                shellRadii.forEach(radius => {
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                    ctx.stroke();
+                });
+
+                // Ядроны салу (протондар мен нейтрондар)
+                drawNucleus(protons, neutrons);
+
+                // Электрондарды салу
+                let electronsToPlace = electrons;
+                const shellAngles = [electronAngles.shell0, electronAngles.shell1, electronAngles.shell2];
+
+                for (let i = 0; i < shellRadii.length; i++) {
+                    const radius = shellRadii[i];
+                    const capacity = shellCapacities[i];
+                    const electronsInShell = Math.min(electronsToPlace, capacity);
+                    const angle = shellAngles[i];
+
+                    if (electronsInShell > 0) {
+                        drawElectrons(electronsInShell, radius, angle);
+                        electronsToPlace -= electronsInShell;
+                    }
+                    if (electronsToPlace <= 0) break;
+                }
+            }
+            
+            function drawNucleus(pCount, nSCount) {
+                // Ядро бөлшектерін нақтырақ көрсету үшін
+                const particleRadius = 8;
+                const gap = 2; // Бөлшектер арасындағы бос орын
+                const diameter = particleRadius * 2 + gap;
+                const total = pCount + nSCount;
+                if (total === 0) return;
+
+                // Бөлшектерді тор тәрізді орналастыру
+                const cols = Math.ceil(Math.sqrt(total));
+                const startX = centerX - ((cols - 1) * diameter) / 2;
+                const startY = centerY - (Math.ceil(total / cols) - 1) * diameter / 2;
+                
+                let current = 0;
+
+                // Протондарды салу
+                for (let i = 0; i < pCount; i++) {
+                    const col = current % cols;
+                    const row = Math.floor(current / cols);
+                    const x = startX + col * diameter;
+                    const y = startY + row * diameter;
+                    drawParticle(
+                        '#ef4444', // red-500
+                        '#b91c1c', // red-700
+                        { x, y },
+                        particleRadius
+                    );
+                    current++;
+                }
+                
+                // Нейтрондарды салу
+                for (let i = 0; i < nSCount; i++) {
+                    const col = current % cols;
+                    const row = Math.floor(current / cols);
+                    const x = startX + col * diameter;
+                    const y = startY + row * diameter;
+                    drawParticle(
+                        '#a1a1aa', // zinc-400
+                        '#52525b', // zinc-600
+                         { x, y },
+                        particleRadius
+                    );
+                    current++;
+                }
+            }
+
+            function getParticlePosition(radius) {
+                // Бөлшектерді ядро ішінде кездейсоқ орналастыру
+                const angle = Math.random() * 2 * Math.PI;
+                const r = Math.random() * radius * 0.8; // 80% радиуста
+                return {
+                    x: centerX + r * Math.cos(angle),
+                    y: centerY + r * Math.sin(angle)
+                };
+            }
+
+            function drawElectrons(count, radius, baseAngle) {
+                for (let i = 0; i < count; i++) {
+                    // Электрондарды біркелкі тарату және baseAngle арқылы қозғалту
+                    const angle = baseAngle + (i / count) * 2 * Math.PI; 
+                    const x = centerX + radius * Math.cos(angle);
+                    const y = centerY + radius * Math.sin(angle);
+                    drawParticle('#3b82f6', '#1d4ed8', { x, y }, 6); // Электрон өлшемі
+                }
+            }
+
+            function drawParticle(fill, stroke, pos, radius = 8) {
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, radius, 0, 2 * Math.PI);
+                ctx.fillStyle = fill;
+                ctx.fill();
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // --- Анимация циклі ---
+            function animate() {
+                // Егер анимация тоқтатылса, циклдан шығу
+                if (!isAnimationRunning) {
+                    return;
+                }
+
+                // Әр қабаттағы электрондардың бұрышын өзгерту (қозғалыс)
+                state.electronAngles.shell0 += 0.02; // 1-қабат жылдам
+                state.electronAngles.shell1 += 0.01; // 2-қабат баяу
+                state.electronAngles.shell2 += 0.005; // 3-қабат ең баяу
+
+                // Атомды қайта салу
+                drawAtom();
+
+                // Келесі кадрды сұрау
+                requestAnimationFrame(animate);
+            }
+
+            // --- Бастапқы жүктеу ---
+            const stateLoaded = loadStateFromStorage();
+            if (!stateLoaded) {
+                // Егер сақталған ештеңе болмаса, Азотты көрсету
+                setAtom(7, 7, 7);
+            } else {
+                // Егер сақталған күй болса, соны көрсету
+                render();
+            }
+            
+            // Анимацияны бастау
+            animate();
+        });
+    </script>
+</body>
+</html>
